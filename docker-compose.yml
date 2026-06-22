@@ -1,0 +1,22 @@
+version: "3.9"
+services:
+  light-mllmad:
+    build: .
+    image: light-mllmad:latest
+    ports:
+      - "8000:8000"
+    environment:
+      - LIGHT_MLLMAD_CONFIG=configs/system.yaml
+      - LIGHT_MLLMAD_PROTOTYPES=prototypes
+    volumes:
+      - ./prototypes:/app/prototypes
+    restart: unless-stopped
+
+  # Optional: Redis backend for distributed prototype storage.
+  # To use it, set storage.type=redis in configs/system.yaml.
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    profiles: ["distributed"]
+    restart: unless-stopped
