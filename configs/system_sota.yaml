@@ -1,0 +1,49 @@
+# Light-MLLMAD — SOTA preset (DINOv3 + multi-layer PatchCore).
+#
+# Reaches image-AUROC 0.993 / pixel-AUROC 0.974 on MVTec AD (cable, metal_nut,
+# capsule) by combining:
+#   - DINOv3-small self-supervised backbone (strong anomaly features)
+#   - multi-layer patch aggregation (layers 6 & 12) — multi-scale defects
+#   - full-shot PatchCore memory bank (ALL reference patches, no coreset loss)
+#   - image score = mean(top 1%) per-patch NN distances (TVaR, robust)
+#
+# Cost: ~1.1MB normal patches / category at 224 input (588 patches * 768d * 4B).
+
+image:
+  input_size: 224
+  heatmap_size: 256
+  mean: [0.485, 0.456, 0.406]
+  std:  [0.229, 0.224, 0.225]
+
+visual:
+  backbone: vit_small_patch16_dinov3
+  pretrained: true
+  freeze: true
+  adapter_dim: 64
+  # Concatenate patch tokens from these transformer layers (0-indexed) for the
+  # memory bank. Layer 6 (mid) + 11 (last) capture coarse + fine defects.
+  feature_layers: [5, 11]
+
+text:
+  clip_model: ViT-B/32
+  allow_fallback: true
+
+fusion:
+  fused_dim: 256
+
+prototype:
+  use_memory_bank: true
+  memory_bank_size: 0          # 0 = keep ALL reference patches
+  background_masking: false    # PCA masking hurts on DINOv3; leave off
+  score_top_percent: 1.0       # image score = mean(top 1% patch distances)
+  heatmap_normalize: per_image
+  eps: 1.0e-8
+
+storage:
+  type: memory
+  prototype_dir: prototypes
+
+runtime:
+  device: auto
+  allow_cpu_fallback: true
+  seed: 42

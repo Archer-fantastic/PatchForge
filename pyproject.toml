@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "patchforge"
+version = "0.1.0"
+description = "PatchForge: multi-layer DINO PatchCore memory-bank for industrial anomaly detection"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "PatchForge Contributors" }]
+keywords = ["anomaly-detection", "industrial-inspection", "DINOv3", "patchcore", "edge-deployment"]
+
+dependencies = [
+    "torch>=2.5.0",
+    "torchvision>=0.20.0",
+    "numpy>=1.23.0",
+    "pillow>=9.0.0",
+    "opencv-python-headless>=4.7.0",
+    "scikit-learn>=1.1.0",
+    "scipy>=1.9.0",
+    "tqdm>=4.64.0",
+    "pyyaml>=6.0",
+    "pydantic>=2.0.0",
+    "fastapi>=0.100.0",
+    "uvicorn[standard]>=0.20.0",
+    "python-multipart>=0.0.0",
+]
+
+[project.optional-dependencies]
+clip = ["open_clip_torch>=2.20.0", "ftfy", "regex"]
+dev = ["pytest>=7.0", "pytest-cov", "httpx>=0.24.0"]
+onnx = ["onnx>=1.13.0", "onnxruntime>=1.14.0"]
+all = ["open_clip_torch>=2.20.0", "ftfy", "regex", "onnx>=1.13.0", "onnxruntime>=1.14.0"]
+
+[project.scripts]
+patchforge-register = "patchforge.scripts.register_category:main"
+patchforge-eval = "patchforge.scripts.evaluate:main"
+patchforge-serve = "patchforge.serving.app:main"
+patchforge-export = "patchforge.scripts.export_onnx:main"
+
+[tool.setuptools.packages.find]
+include = ["patchforge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+
+[tool.uv]
+# PyTorch CUDA 源（防止 uv 装 CPU 版）
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+torchvision = { index = "pytorch-cu126" }

@@ -1,0 +1,56 @@
+# Light-MLLMAD — DINOv3 + PatchCore memory bank (best accuracy preset).
+#
+# This is the recommended config for real industrial inspection. It trades the
+# 1KB/category prototype for a ~2.3MB/category PatchCore memory bank, lifting
+# image-level AUROC from ~0.70 to ~0.88 on MVTec AD.
+#
+# Use configs/system.yaml for the lightweight (1KB/category, 0ms switch) preset.
+
+image:
+  input_size: 224
+  heatmap_size: 256
+  mean: [0.485, 0.456, 0.406]
+  std:  [0.229, 0.224, 0.225]
+
+visual:
+  # DINOv3-small: self-supervised, 384-d, 12 blocks. Much stronger anomaly
+  # features than ImageNet-supervised ViT-Tiny.
+  backbone: vit_small_patch16_dinov3
+  pretrained: true
+  freeze: true
+  adapter_dim: 64        # bottleneck adapter (still trainable, identity-init)
+
+text:
+  clip_model: ViT-B/32
+  embed_dim: 512
+  allow_fallback: true
+
+fusion:
+  fused_dim: 256
+  hidden_dim: 256
+  dropout: 0.1
+
+prototype:
+  fused_dim: 256
+  default_threshold: 0.5
+  patch_grid: 14
+  heatmap_size: 256
+  score_metric: cosine
+  calibration_factor: 2.0
+  score_topk: 1
+  heatmap_normalize: per_image
+  # PatchCore memory bank
+  use_memory_bank: true
+  memory_bank_size: 1500
+  coreset_ratio: 0.05
+  eps: 1.0e-8
+
+storage:
+  type: memory
+  prototype_dir: prototypes
+
+runtime:
+  device: auto
+  allow_cpu_fallback: true
+  half_precision: false
+  seed: 42

@@ -1,0 +1,52 @@
+# Light-MLLMAD system configuration.
+# Override any field; missing fields fall back to dataclass defaults.
+
+image:
+  input_size: 224        # ViT-Tiny native input
+  heatmap_size: 256      # output heatmap resolution
+  mean: [0.485, 0.456, 0.406]
+  std:  [0.229, 0.224, 0.225]
+
+visual:
+  backbone: vit_tiny_patch16_224
+  embed_dim: 192
+  num_patches: 196
+  pretrained: true
+  freeze: true
+  adapter_dim: 48        # ~0.22M params across 12 blocks
+  adapter_dropout: 0.1
+
+text:
+  clip_model: ViT-B/32
+  embed_dim: 512
+  prompt_length: 8
+  freeze: true
+  allow_fallback: true   # hash-based fallback when CLIP weights can't download
+
+fusion:
+  visual_dim: 192
+  text_dim: 512
+  fused_dim: 256         # prototype dim = 1KB
+  hidden_dim: 256
+  dropout: 0.1
+
+prototype:
+  fused_dim: 256
+  default_threshold: 0.5
+  patch_grid: 14
+  heatmap_size: 256
+  score_metric: cosine
+  eps: 1.0e-8
+
+storage:
+  type: memory           # "memory" | "redis"
+  redis_host: localhost
+  redis_port: 6379
+  redis_db: 0
+  prototype_dir: prototypes
+
+runtime:
+  device: auto           # "auto" | "cuda" | "cpu"
+  allow_cpu_fallback: true
+  half_precision: false
+  seed: 42

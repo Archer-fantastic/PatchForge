@@ -1,0 +1,144 @@
+# ============================================================
+# PatchForge .gitignore
+# ============================================================
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ---- Virtual envs ----
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# ---- Package managers ----
+pip-log.txt
+pip-delete-this-directory.txt
+Pipfile.lock    # 保留 requirements.txt 作为单一来源；如用 pipenv 再放开
+poetry.lock     # 同上
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# ---- pytest / mypy / ruff ----
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# ---- IDE / Editor ----
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# ---- OS 垃圾 ----
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# 项目特定的忽略项
+# ============================================================
+
+# ---- 数据集（有版权 + 体积巨大，不下发）----
+# MVTec AD 是 CC BY-NC-SA 4.0，不能随项目分发；用户需自行下载到 data/
+# 详见 data/README.md
+data/mvtec_ad/
+data/visa/
+data/*/
+
+# 保留 data/ 目录本身和说明文件
+!data/
+!data/README.md
+!data/.gitkeep
+
+# ---- 运行时产物：注册品类后生成的 memory bank ----
+# prototypes/ 是运行时写入的，只保留 .gitkeep 占位
+prototypes/*.pt
+prototypes/*.json
+!prototypes/.gitkeep
+
+# ---- 模型权重 / 导出物（用户自行下载或生成）----
+*.onnx
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+checkpoints/
+weights/
+*.tar.gz
+*.zip
+
+# ---- 日志、临时输出 ----
+# 注意：不忽略 examples/outputs/，那里有 README 引用的示例图
+*.log
+/logs/
+/runs/
+/wandb/
+/mlruns/
+/tmp/
+/output/
+
+# ---- 环境变量 / 密钥 ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- Redis dump（如果用了 redis 后端）----
+dump.rdb
+appendonly.aof
+
+# ---- 文章 / 营销物料（非项目源码，不进仓库）----
+docs/
+
+# ---- Mac Spotlight / Time Machine 残留 ----
+.Spotlight-V100
+.TemporaryItems
