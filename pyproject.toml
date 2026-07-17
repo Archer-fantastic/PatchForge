@@ -13,8 +13,9 @@ authors = [{ name = "PatchForge Contributors" }]
 keywords = ["anomaly-detection", "industrial-inspection", "DINOv3", "patchcore", "edge-deployment"]
 
 dependencies = [
-    "torch>=2.0.0",
-    "torchvision>=0.15.0",
+    # torch/torchvision 需手动从 CUDA 源安装，见下方 [tool.uv.sources]
+    # "torch>=2.0.0",
+    # "torchvision>=0.15.0",
     "numpy>=1.23.0",
     "pillow>=9.0.0",
     "opencv-python-headless>=4.7.0",
@@ -46,3 +47,14 @@ include = ["patchforge*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra -q"
+
+[tool.uv]
+# PyTorch CUDA 源（防止 uv 装 CPU 版）
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124" }
+torchvision = { index = "pytorch-cu124" }

@@ -178,6 +178,24 @@ def create_app(config_path: Optional[str] = None,
             raise HTTPException(404, f"Category {category_id!r} not found.")
         return {"status": "deleted", "category_id": category_id}
 
+    @app.post("/categories/save")
+    def save_all_categories():
+        """持久化所有已注册品类到 prototypes/ 目录"""
+        det = _ensure_loaded()
+        saved = det.proto_manager.save_all(_state.prototype_dir)
+        return {"status": "saved", "count": len(saved), "files": saved,
+                "dir": _state.prototype_dir or det.config.storage.prototype_dir}
+
+    @app.post("/categories/{category_id}/save")
+    def save_category(category_id: str):
+        """持久化单个品类到磁盘"""
+        det = _ensure_loaded()
+        if category_id not in det.list_categories():
+            raise HTTPException(404, f"Category {category_id!r} not registered.")
+        path = det.proto_manager.save(category_id, _state.prototype_dir)
+        return {"status": "saved", "category_id": category_id,
+                "file": str(path)}
+
     @app.post("/inspect/{category_id}", response_model=InspectResponse)
     async def inspect(
         category_id: str,
